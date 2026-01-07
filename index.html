@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Technology - Agentic Claims Triage & Automation</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #6366f1;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0c1222;
+            --bg-card: #111b2e;
+            --bg-elevated: #162033;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #1e3a5f;
+            --gradient-main: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            --gradient-accent: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(14, 165, 233, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 50%);
+        }
+
+        .header {
+            background: rgba(17, 27, 46, 0.9);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-main);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .badge.live {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .main {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 1.5rem 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Claims Input Section */
+        .claims-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .input-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .claim-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 900px) {
+            .claim-selector { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .claim-card {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .claim-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .claim-card.selected {
+            border-color: var(--primary);
+            background: rgba(14, 165, 233, 0.1);
+            box-shadow: 0 0 25px rgba(14, 165, 233, 0.2);
+        }
+
+        .claim-type {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .claim-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .claim-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .claim-amount {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.25rem; }
+
+        /* Agent Pipeline */
+        .agent-pipeline {
+            display: flex;
+            align-items: stretch;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .agent-node {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .agent-node::after {
+            content: '→';
+            position: absolute;
+            right: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            z-index: 2;
+        }
+
+        .agent-node:last-child::after { display: none; }
+
+        .agent-node.active {
+            border-color: var(--primary);
+            background: rgba(14, 165, 233, 0.1);
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
+        }
+
+        .agent-node.complete {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .agent-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-status {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .agent-status.working {
+            color: var(--primary);
+            animation: pulse 1s infinite;
+        }
+
+        /* Decision Tree */
+        .decision-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .decision-tree {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .decision-node {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .decision-node:last-child { border-bottom: none; }
+
+        .decision-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .decision-icon.check { background: rgba(16, 185, 129, 0.2); }
+        .decision-icon.warn { background: rgba(245, 158, 11, 0.2); }
+        .decision-icon.danger { background: rgba(239, 68, 68, 0.2); }
+        .decision-icon.info { background: rgba(14, 165, 233, 0.2); }
+
+        .decision-content { flex: 1; }
+
+        .decision-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .decision-detail {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .decision-confidence {
+            font-size: 0.7rem;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--success);
+        }
+
+        /* Recommendation Box */
+        .recommendation-box {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .rec-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .rec-badge {
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .rec-action {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .rec-reason {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .rec-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .rec-metric {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .rec-metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+
+        .rec-metric-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Document Analysis */
+        .doc-analysis {
+            margin-bottom: 1.5rem;
+        }
+
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .doc-item {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .doc-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doc-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .doc-status {
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .doc-status.valid { color: var(--success); }
+        .doc-status.warning { color: var(--warning); }
+        .doc-status.invalid { color: var(--danger); }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Claim Summary */
+        .claim-summary {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        .summary-row:last-child { border-bottom: none; }
+
+        .summary-label { color: var(--text-muted); }
+        .summary-value { font-weight: 600; }
+
+        /* Risk Indicators */
+        .risk-section {
+            margin-bottom: 1rem;
+        }
+
+        .risk-meter {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .risk-fill.low { background: var(--success); }
+        .risk-fill.medium { background: var(--warning); }
+        .risk-fill.high { background: var(--danger); }
+
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Processing Log */
+        .log-panel {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 0.75rem;
+            height: 180px;
+            overflow-y: auto;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+        }
+
+        .log-entry {
+            padding: 0.3rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-message { color: var(--text-secondary); }
+        .log-message.success { color: var(--success); }
+        .log-message.warning { color: var(--warning); }
+        .log-message.error { color: var(--danger); }
+        .log-message.info { color: var(--primary); }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .btn-full { grid-column: 1 / -1; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* SLA Timer */
+        .sla-timer {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+            border: 1px solid var(--success);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .sla-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--success);
+        }
+
+        .sla-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .sla-detail {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <div>
+                    <div class="logo-text">Shift Technology</div>
+                    <div class="logo-subtitle">Agentic Claims Engine</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">● AI Agents Active</span>
+                <span class="badge">LangGraph</span>
+                <span class="badge">GPT-4 Turbo</span>
+                <span class="badge">Real-time</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>🎯 Agentic Claims Triage & Automation</h1>
+            <p>Autonomous AI agents assess, prioritize, route, and recommend actions across the claims lifecycle</p>
+        </div>
+
+        <!-- Claims Selection -->
+        <div class="claims-input">
+            <div class="input-header">
+                <span class="input-title">📋 Select Incoming Claim</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Choose a claim to process through the AI pipeline</span>
+            </div>
+            <div class="claim-selector">
+                <div class="claim-card selected" onclick="selectClaim('auto')">
+                    <div class="claim-type">🚗</div>
+                    <div class="claim-title">Auto Collision</div>
+                    <div class="claim-meta">CLM-2024-78432 • Munich, DE</div>
+                    <div class="claim-amount">€12,450</div>
+                </div>
+                <div class="claim-card" onclick="selectClaim('property')">
+                    <div class="claim-type">🏠</div>
+                    <div class="claim-title">Property Water Damage</div>
+                    <div class="claim-meta">CLM-2024-78456 • Paris, FR</div>
+                    <div class="claim-amount">€45,200</div>
+                </div>
+                <div class="claim-card" onclick="selectClaim('injury')">
+                    <div class="claim-type">🏥</div>
+                    <div class="claim-title">Personal Injury</div>
+                    <div class="claim-meta">CLM-2024-78489 • London, UK</div>
+                    <div class="claim-amount">£28,750</div>
+                </div>
+                <div class="claim-card" onclick="selectClaim('theft')">
+                    <div class="claim-type">🔒</div>
+                    <div class="claim-title">Theft Claim</div>
+                    <div class="claim-meta">CLM-2024-78501 • Amsterdam, NL</div>
+                    <div class="claim-amount">€8,900</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚡ AI Agent Pipeline</h3>
+                    <span style="font-size: 0.75rem; color: var(--success);">● Processing</span>
+                </div>
+                <div class="card-body">
+                    <!-- Agent Pipeline Visualization -->
+                    <div class="agent-pipeline">
+                        <div class="agent-node complete" id="agent1">
+                            <div class="agent-icon">📥</div>
+                            <div class="agent-name">FNOL Agent</div>
+                            <div class="agent-status">Complete</div>
+                        </div>
+                        <div class="agent-node complete" id="agent2">
+                            <div class="agent-icon">📄</div>
+                            <div class="agent-name">Document Agent</div>
+                            <div class="agent-status">Complete</div>
+                        </div>
+                        <div class="agent-node active" id="agent3">
+                            <div class="agent-icon">🔍</div>
+                            <div class="agent-name">Fraud Agent</div>
+                            <div class="agent-status working">Analyzing...</div>
+                        </div>
+                        <div class="agent-node" id="agent4">
+                            <div class="agent-icon">💰</div>
+                            <div class="agent-name">Liability Agent</div>
+                            <div class="agent-status">Pending</div>
+                        </div>
+                        <div class="agent-node" id="agent5">
+                            <div class="agent-icon">🎯</div>
+                            <div class="agent-name">Decision Agent</div>
+                            <div class="agent-status">Pending</div>
+                        </div>
+                    </div>
+
+                    <!-- Document Analysis -->
+                    <div class="doc-analysis">
+                        <div class="section-title">📎 Attached Documents Analysis</div>
+                        <div class="doc-grid">
+                            <div class="doc-item">
+                                <div class="doc-icon">📋</div>
+                                <div class="doc-name">Claim Form</div>
+                                <div class="doc-status valid">✓ Verified</div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">📸</div>
+                                <div class="doc-name">Damage Photos (4)</div>
+                                <div class="doc-status valid">✓ Analyzed</div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">👮</div>
+                                <div class="doc-name">Police Report</div>
+                                <div class="doc-status valid">✓ Verified</div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">🔧</div>
+                                <div class="doc-name">Repair Estimate</div>
+                                <div class="doc-status warning">⚠ Review</div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">📜</div>
+                                <div class="doc-name">Policy Document</div>
+                                <div class="doc-status valid">✓ Loaded</div>
+                            </div>
+                            <div class="doc-item">
+                                <div class="doc-icon">🆔</div>
+                                <div class="doc-name">Driver License</div>
+                                <div class="doc-status valid">✓ Verified</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Decision Tree -->
+                    <div class="decision-section">
+                        <div class="section-title">🧠 Agent Decision Path</div>
+                        <div class="decision-tree" id="decisionTree">
+                            <div class="decision-node">
+                                <div class="decision-icon check">✓</div>
+                                <div class="decision-content">
+                                    <div class="decision-title">Policy Coverage Confirmed</div>
+                                    <div class="decision-detail">Comprehensive auto policy active, collision coverage applies</div>
+                                </div>
+                                <div class="decision-confidence">98.2%</div>
+                            </div>
+                            <div class="decision-node">
+                                <div class="decision-icon check">✓</div>
+                                <div class="decision-content">
+                                    <div class="decision-title">Claimant Identity Verified</div>
+                                    <div class="decision-detail">Document cross-reference matches policy holder</div>
+                                </div>
+                                <div class="decision-confidence">99.1%</div>
+                            </div>
+                            <div class="decision-node">
+                                <div class="decision-icon info">🔍</div>
+                                <div class="decision-content">
+                                    <div class="decision-title">Fraud Risk Assessment</div>
+                                    <div class="decision-detail">Low risk score, no network connections to known fraud patterns</div>
+                                </div>
+                                <div class="decision-confidence">94.7%</div>
+                            </div>
+                            <div class="decision-node">
+                                <div class="decision-icon warn">⚠</div>
+                                <div class="decision-content">
+                                    <div class="decision-title">Repair Estimate Flagged</div>
+                                    <div class="decision-detail">Amount 18% above regional benchmark for damage type</div>
+                                </div>
+                                <div class="decision-confidence">87.3%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendation -->
+                    <div class="recommendation-box" id="recommendationBox">
+                        <div class="rec-header">
+                            <span class="rec-title">🤖 AI RECOMMENDATION</span>
+                            <span class="rec-badge">HIGH CONFIDENCE</span>
+                        </div>
+                        <div class="rec-action">APPROVE WITH ADJUSTMENT</div>
+                        <div class="rec-reason">
+                            Recommend approval at €10,850 (adjusted repair estimate to regional benchmark). 
+                            Fast-track eligible - low complexity, verified documents, no fraud indicators.
+                        </div>
+                        <div class="rec-metrics">
+                            <div class="rec-metric">
+                                <div class="rec-metric-value">€10,850</div>
+                                <div class="rec-metric-label">Recommended Payout</div>
+                            </div>
+                            <div class="rec-metric">
+                                <div class="rec-metric-value">94.2%</div>
+                                <div class="rec-metric-label">Confidence Score</div>
+                            </div>
+                            <div class="rec-metric">
+                                <div class="rec-metric-value">€1,600</div>
+                                <div class="rec-metric-label">Savings Identified</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-full" onclick="runPipeline()">
+                        <span>🚀</span> Process Claim Through AI Pipeline
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- SLA Timer -->
+                <div class="sla-timer">
+                    <div class="sla-value" id="slaTimer">00:03:24</div>
+                    <div class="sla-label">Processing Time</div>
+                    <div class="sla-detail">Target SLA: 5 minutes • On Track ✓</div>
+                </div>
+
+                <!-- Claim Summary -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Claim Details</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="claim-summary">
+                            <div class="summary-row">
+                                <span class="summary-label">Claim ID</span>
+                                <span class="summary-value">CLM-2024-78432</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Type</span>
+                                <span class="summary-value">Auto Collision</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Date of Loss</span>
+                                <span class="summary-value">2024-12-28</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Policy Holder</span>
+                                <span class="summary-value">Hans Mueller</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Location</span>
+                                <span class="summary-value">Munich, Germany</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-label">Claimed Amount</span>
+                                <span class="summary-value" style="color: var(--primary);">€12,450</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Indicators -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚠️ Risk Assessment</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="risk-section">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem;">Fraud Risk</span>
+                                <span style="font-size: 0.8rem; color: var(--success);">12%</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-fill low" style="width: 12%;"></div>
+                            </div>
+                        </div>
+                        <div class="risk-section">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem;">Complexity Score</span>
+                                <span style="font-size: 0.8rem; color: var(--warning);">38%</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-fill medium" style="width: 38%;"></div>
+                            </div>
+                        </div>
+                        <div class="risk-section">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem;">Litigation Risk</span>
+                                <span style="font-size: 0.8rem; color: var(--success);">8%</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-fill low" style="width: 8%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Log -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📜 Agent Activity Log</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="log-panel" id="logPanel">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">⚡ Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="approveRecommendation()">
+                                <span>✅</span> Accept AI Decision
+                            </button>
+                            <button class="btn btn-secondary" onclick="escalateToHuman()">
+                                <span>👤</span> Escalate to Human
+                            </button>
+                            <button class="btn btn-secondary" onclick="requestMoreInfo()">
+                                <span>📎</span> Request Docs
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewFullReport()">
+                                <span>📊</span> Full Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let processingActive = false;
+        let timerInterval;
+        let seconds = 204; // 3:24
+
+        function init() {
+            addLogEntry('System initialized', 'success');
+            addLogEntry('Loading claim CLM-2024-78432...', 'info');
+            addLogEntry('FNOL data parsed successfully', 'success');
+            addLogEntry('Document extraction complete (6 files)', 'success');
+            addLogEntry('Fraud analysis in progress...', 'info');
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('slaTimer').textContent = `00:${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function selectClaim(type) {
+            document.querySelectorAll('.claim-card').forEach(c => c.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            addLogEntry(`Selected claim type: ${type}`, 'info');
+        }
+
+        function runPipeline() {
+            if (processingActive) return;
+            processingActive = true;
+
+            const agents = ['agent1', 'agent2', 'agent3', 'agent4', 'agent5'];
+            const messages = [
+                'FNOL Agent: Parsing claim submission...',
+                'Document Agent: Extracting & validating documents...',
+                'Fraud Agent: Running predictive models...',
+                'Liability Agent: Calculating coverage & exposure...',
+                'Decision Agent: Generating recommendation...'
+            ];
+
+            let step = 0;
+
+            // Reset agents
+            agents.forEach(a => {
+                document.getElementById(a).classList.remove('active', 'complete');
+            });
+
+            const processStep = () => {
+                if (step > 0) {
+                    document.getElementById(agents[step - 1]).classList.remove('active');
+                    document.getElementById(agents[step - 1]).classList.add('complete');
+                    addLogEntry(messages[step - 1].replace('...', ' ✓'), 'success');
+                }
+
+                if (step < agents.length) {
+                    document.getElementById(agents[step]).classList.add('active');
+                    addLogEntry(messages[step], 'info');
+                    step++;
+                    setTimeout(processStep, 1500);
+                } else {
+                    addLogEntry('Pipeline complete! Recommendation generated.', 'success');
+                    processingActive = false;
+                    highlightRecommendation();
+                }
+            };
+
+            addLogEntry('Starting AI pipeline...', 'info');
+            processStep();
+        }
+
+        function highlightRecommendation() {
+            const box = document.getElementById('recommendationBox');
+            box.style.animation = 'pulse 0.5s ease-in-out 3';
+        }
+
+        function addLogEntry(message, type = 'info') {
+            const log = document.getElementById('logPanel');
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-message ${type}">${message}</span>
+            `;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function approveRecommendation() {
+            addLogEntry('AI recommendation APPROVED by user', 'success');
+            addLogEntry('Initiating payment workflow for €10,850', 'info');
+        }
+
+        function escalateToHuman() {
+            addLogEntry('Claim escalated to human reviewer', 'warning');
+            addLogEntry('Assigned to: Senior Claims Adjuster', 'info');
+        }
+
+        function requestMoreInfo() {
+            addLogEntry('Additional documentation requested', 'info');
+            addLogEntry('Email sent to policy holder', 'success');
+        }
+
+        function viewFullReport() {
+            addLogEntry('Generating detailed PDF report...', 'info');
+            setTimeout(() => addLogEntry('Report ready for download', 'success'), 1000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
